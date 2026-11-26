@@ -16,9 +16,14 @@ const ENTRY = "🗻";
 
 // The gate only accepts UTF-8 text of 1–8 characters, not only whitespace,
 // so refuse to emit anything that would fail it instead of writing it.
+// A single ASCII character would pass the length gate but is not an emoji,
+// so also require the one code point to sit outside the ASCII range.
 const chars = [...ENTRY];
 if (chars.length < 1 || chars.length > 8 || ENTRY.trim().length === 0) {
   throw new Error(`entry fails the gate: ${chars.length} char(s)`);
+}
+if (chars.length !== 1 || chars[0].codePointAt(0)! < 0x80) {
+  throw new Error(`entry is not exactly one emoji: ${JSON.stringify(ENTRY)}`);
 }
 
 const outPath = process.env.ENTRY_OUTPUT ?? "/output/entry.txt";
